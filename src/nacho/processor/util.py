@@ -1,0 +1,79 @@
+from dataclasses import fields
+from enum import Enum
+from types import UnionType
+from typing import Any, get_args, get_origin, Literal, Union
+
+from nacho.model.field import FieldFormat
+from nacho.model.record import Record
+from nacho.processor.validation import ValidationError
+
+_UNSET = object()
+
+
+def read_record[T: Record](record: bytes, record_type: type[T]) -> T:
+    record_dict = {}
+
+    for field in fields(record_type):
+        annotation, field_format = get_args(field.type)
+
+        field_value = record[field_format.position[0]:field_format.position[1]]
+        read_value = field_format.converter.read(field_value)
+
+        final_value = _UNSET
+
+        annotation_types = _get_types(annotation)
+        for annotation_type in annotation_types:
+            if (literal_value := _get_literal_value(annotation_type)) and literal_value == read_value:
+                # works for enums too
+                final_value = literal_value
+                break
+            elif isinstance(read_value, annotation_type):
+                final_value = read_value
+                break
+            elif issubclass(annotation_type, Enum) and read_value in annotation_type:
+                # matches enum
+                final_value = annotation_type(read_value)
+                break
+
+        if final_value is _UNSET:
+            raise ValidationError(f"Invalid value {read_value} for type {annotation}")
+
+        record_dict[field.name] = final_value
+
+    return record_type(**record_dict)
+
+
+def write_record(record: Record) -> bytes:
+    record_array = bytearray(b" " * 94)
+
+    for field in fields(record):
+        field_type, field_format = get_args(field.type)
+        field_value = getattr(record, field.name)
+        field_width = field_format.position[1] - field_format.position[0]
+
+        match field_format.format:
+            case FieldFormat.NUMERIC:
+                value = field_format.converter.write(field_value).zfill(field_width)
+            case FieldFormat.ALPHAMERIC:
+                value = field_format.converter.write(field_value).ljust(field_width)
+            case _:
+                raise ValueError("Invalid format")
+
+        assert len(value) == field_width
+        record_array[field_format.position[0]:field_format.position[1]] = value
+
+    return bytes(record_array)
+
+
+def _get_literal_value(annotation: Any) -> Any:
+    if get_origin(annotation) is Literal:
+        return get_args(annotation)[0]
+    else:
+        return None
+
+
+def _get_types(annotation: Any) -> tuple[Any, ...]:
+    if get_origin(annotation) in {Union, UnionType}:
+        return get_args(annotation)
+    else:
+        return (annotation,)

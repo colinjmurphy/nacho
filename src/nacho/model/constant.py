@@ -40,11 +40,11 @@ class StandardEntryClassCode(StrEnum):
     XCK = "XCK"  # Destroyed Check Entry
 
 
-class ServiceClassCode(StrEnum):
-    MIXED = "200"  # ACH Entries Mixed Debits and Credits
-    CREDITS_ONLY = "220"  # ACH Credits Only
-    DEBITS_ONLY = "225"  # ACH Debits Only
-    ADVICES = "280"  # ACH Automated Accounting Advices
+class ServiceClassCode(IntEnum):
+    MIXED = 200  # ACH Entries Mixed Debits and Credits
+    CREDITS_ONLY = 220  # ACH Credits Only
+    DEBITS_ONLY = 225  # ACH Debits Only
+    ADVICES = 280  # ACH Automated Accounting Advices
 
 
 class CompanyEntryDescription(StrEnum):

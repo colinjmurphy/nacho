@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from enum import IntEnum, StrEnum
 
-from nacho.converter import Converter, IntConverter, StrConverter
+from nacho.model.converter import Converter, IntConverter, StrConverter
 
 _STR_CONVERTER = StrConverter()
 _INT_CONVERTER = IntConverter()

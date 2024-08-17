@@ -11,6 +11,7 @@ class ValidationError(Exception):
 class Violation(StrEnum):
     UNEXPECTED_RECORD_TYPE = "unexpected_record_type"
     INVALID_LINE_LENGTH = "invalid_line_length"
+    PARSE_ERROR = "parse_error"
 
 
 class ViolationAction(StrEnum):
@@ -31,3 +32,4 @@ class Validation:
 
     def record_validation(self, violation: Violation, line: int | None = None, column: int | None = None):
         self._violations.append(violation)
+        raise ValueError(violation.value)

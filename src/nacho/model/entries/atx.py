@@ -11,11 +11,11 @@ class ATXDetailRecord(DetailRecord):
     record_type_code: Annotated[Literal[RecordTypeCode.ENTRY_DETAIL], numeric_field(1, 1)] = RecordTypeCode.ENTRY_DETAIL
     transaction_code: Annotated[str, alphameric_field(2, 3)]
     receiving_dfi_id: Annotated[str, alphameric_field(4, 12)]
-    dfi_account_number: Annotated[str, alphameric_field(13, 29, Req)]
+    dfi_account_number: Annotated[str | None, alphameric_field(13, 29, Req)]
     amount: Annotated[int, numeric_field(30, 39)]
     original_entry_trace_number: Annotated[str, numeric_field(40, 54)]
     number_of_addenda_records: Annotated[str, numeric_field(55, 58)]
-    receiving_company_name_or_id_number: Annotated[str, alphameric_field(59, 74, Req)]
+    receiving_company_name_or_id_number: Annotated[str | None, alphameric_field(59, 74, Req)]
     discretionary_data: Annotated[str | None, alphameric_field(77, 78, Opt)] = None
     addenda_record_indicator: Annotated[int, numeric_field(79, 79)]
     trace_number: Annotated[int, numeric_field(80, 94)]

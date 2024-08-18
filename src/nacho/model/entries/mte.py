@@ -13,7 +13,7 @@ class MTEDetailRecord(DetailRecord):
     record_type_code: Annotated[Literal[RecordTypeCode.ENTRY_DETAIL], numeric_field(1, 1)] = RecordTypeCode.ENTRY_DETAIL
     transaction_code: Annotated[str, alphameric_field(2, 3)]
     receiving_dfi_id: Annotated[str, alphameric_field(4, 12)]
-    dfi_account_number: Annotated[str, alphameric_field(13, 29, Req)]
+    dfi_account_number: Annotated[str | None, alphameric_field(13, 29, Req)]
     amount: Annotated[int, numeric_field(30, 39)]
     individual_name: Annotated[str, alphameric_field(40, 54)]
     individual_id_number: Annotated[str, alphameric_field(55, 76)]
@@ -28,13 +28,13 @@ class MTEAddendaRecord(AddendaRecord):
     addenda_type_code: Annotated[AddendaTypeCode, numeric_field(2, 3)]
     transaction_description: Annotated[str | None, alphameric_field(4, 10, Req)]  # TODO: verify None
     network_id_code: Annotated[str | None, alphameric_field(11, 13, Opt)] = None
-    terminal_id_code: Annotated[str, alphameric_field(14, 19, Req)]
-    terminal_serial_number: Annotated[str, alphameric_field(20, 25, Req)]
+    terminal_id_code: Annotated[str | None, alphameric_field(14, 19, Req)]
+    terminal_serial_number: Annotated[str | None, alphameric_field(20, 25, Req)]
     transaction_datetime: Annotated[
-        date | datetime,
+        date | datetime | None,
         alphameric_field(26, 29, Req, converter=DatetimeConverter("%m%d", "%H%M%S")),
     ]
-    terminal_location: Annotated[str, alphameric_field(36, 62, Req)]
-    terminal_city: Annotated[str, alphameric_field(63, 77, Req)]
-    terminal_state: Annotated[str, alphameric_field(78, 79, Req)]
+    terminal_location: Annotated[str | None, alphameric_field(36, 62, Req)]
+    terminal_city: Annotated[str | None, alphameric_field(63, 77, Req)]
+    terminal_state: Annotated[str | None, alphameric_field(78, 79, Req)]
     trace_number: Annotated[str, alphameric_field(80, 94)]

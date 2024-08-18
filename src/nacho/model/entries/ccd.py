@@ -11,10 +11,10 @@ class CCDDetailRecord(DetailRecord):
     record_type_code: Annotated[Literal[RecordTypeCode.ENTRY_DETAIL], numeric_field(1, 1)] = RecordTypeCode.ENTRY_DETAIL
     transaction_code: Annotated[str, alphameric_field(2, 3)]
     receiving_dfi_id: Annotated[str, alphameric_field(4, 12)]
-    dfi_account_number: Annotated[str, alphameric_field(13, 29, Req)]
+    dfi_account_number: Annotated[str | None, alphameric_field(13, 29, Req)]
     amount: Annotated[int, numeric_field(30, 39)]
     id_number: Annotated[str | None, alphameric_field(40, 54, Opt)] = None
-    receiving_company_name: Annotated[str, alphameric_field(55, 76, Req)]
+    receiving_company_name: Annotated[str | None, alphameric_field(55, 76, Req)]
     discretionary_data: Annotated[str | None, alphameric_field(77, 78, Opt)] = None
     addenda_record_indicator: Annotated[int, numeric_field(79, 79)]
     trace_number: Annotated[int, numeric_field(80, 94)]

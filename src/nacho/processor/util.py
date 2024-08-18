@@ -40,7 +40,7 @@ def read_record[T: Record](record: bytes, record_type: type[T]) -> T:
             raise ValidationError(msg) from e
 
         if final_value is _UNSET:
-            msg = f"Invalid value {read_value} for type {annotation}"
+            msg = f"Invalid value {read_value} for type {annotation} on field {field.name}"
             raise ValidationError(msg)
 
         record_dict[field.name] = final_value

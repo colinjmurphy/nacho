@@ -33,7 +33,7 @@ def test_roundtrip_sample_files(ach_file: Traversable) -> None:
 
 
 def test_processor_file() -> None:
-    file_path = "ach_pro/ctx_file.ach"
+    file_path = "moov/enr-read.ach"
 
     processor = Processor()
 

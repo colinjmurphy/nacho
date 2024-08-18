@@ -14,6 +14,22 @@ class RecordTypeCode(IntEnum):
     FILE_CONTROL = 9  # File Control Record Format
 
 
+class AddendaTypeCode(IntEnum):
+    POS_ENTRY = 2
+    ADDENDA_RECORD = 5
+    IAT_ENTRY_1 = 10
+    IAT_ENTRY_2 = 11
+    IAT_ENTRY_3 = 12
+    IAT_ENTRY_4 = 13
+    IAT_ENTRY_5 = 14
+    IAT_ENTRY_6 = 15
+    IAT_ENTRY_7 = 16
+    IAT_ENTRY_REMITTANCE = 17
+    IAT_ENTRY_FOREIGN_BANK = 18
+    NOTIFICATION_OF_CHANGE = 98
+    RETURN_ENTRY = 99
+
+
 class StandardEntryClassCode(StrEnum):
     ACK = "ACK"  # ACH Payment Acknowledgment
     ADV = "ADV"  # Automated Accounting Advice

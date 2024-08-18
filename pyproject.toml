@@ -12,6 +12,12 @@ python = "^3.12"
 ruff = "^0.5.7"
 pytest = "^8.3.2"
 
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["F", "E", "I", "B"]
+
 [build-system]
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"

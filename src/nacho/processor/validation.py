@@ -19,9 +19,7 @@ class ViolationAction(StrEnum):
     ERROR = "error"
 
 
-_DEFAULT_VALIDATION_CONFIG = {
-    Violation.INVALID_LINE_LENGTH: ViolationAction.ERROR
-}
+_DEFAULT_VALIDATION_CONFIG = {Violation.INVALID_LINE_LENGTH: ViolationAction.ERROR}
 
 
 class Validation:

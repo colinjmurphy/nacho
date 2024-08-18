@@ -2,7 +2,7 @@ from datetime import date, datetime
 
 from nacho.model.constant import ServiceClassCode, StandardEntryClassCode
 from nacho.model.record import BatchHeader, FileHeader
-from nacho.processor.util import write_record, read_record
+from nacho.processor.util import read_record, write_record
 
 
 def test_write_file_header() -> None:
@@ -12,11 +12,14 @@ def test_write_file_header() -> None:
         file_creation_datetime=datetime(2024, 1, 1, 13, 15),
         file_id_modifier="A",
         immediate_destination_name="atest",
-        immediate_origin_name="btest"
+        immediate_origin_name="btest",
     )
 
     record_bytes = write_record(original_record)
-    assert record_bytes == b'101022000021 022000021 2401011315A094101atest                  btest                          '
+    assert (
+        record_bytes
+        == b"101022000021 022000021 2401011315A094101atest                  btest                          "
+    )
 
     record_dataclass = read_record(record_bytes, FileHeader)
     assert original_record == record_dataclass
@@ -39,7 +42,10 @@ def test_write_batch_header() -> None:
     )
 
     record_bytes = write_record(original_record)
-    assert record_bytes == b'5220name                                id        PPDdesc            240101   A1234    0000001'
+    assert (
+        record_bytes
+        == b"5220name                                id        PPDdesc            240101   A1234    0000001"
+    )
 
     record_dataclass = read_record(record_bytes, BatchHeader)
     assert original_record == record_dataclass

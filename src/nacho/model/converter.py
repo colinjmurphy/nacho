@@ -14,18 +14,18 @@ class Converter[T](ABC):
 
 class StrConverter(Converter[str]):
     def write(self, value: str | None) -> bytes:
-        return value.rstrip().encode('ascii') if value else b''
+        return value.rstrip().encode("ascii") if value else b""
 
     def read(self, value: bytes) -> str | None:
-        return value.decode('ascii').rstrip() or None
+        return value.decode("ascii").rstrip() or None
 
 
 class IntConverter(Converter[int]):
     def write(self, value: int) -> bytes:
-        return str(value).encode('ascii')
+        return str(value).encode("ascii")
 
     def read(self, value: bytes) -> int:
-        return int(value.decode('ascii'))
+        return int(value.decode("ascii"))
 
 
 class DatetimeConverter(Converter[datetime | date]):
@@ -34,9 +34,9 @@ class DatetimeConverter(Converter[datetime | date]):
 
     def write(self, value: datetime | date | None) -> bytes:
         if value is None:
-            return b''
+            return b""
         else:
-            return value.strftime(self._format).encode('ascii')
+            return value.strftime(self._format).encode("ascii")
 
     def read(self, value: bytes) -> datetime | date | None:
         decoded_value = value.decode("ascii").rstrip()

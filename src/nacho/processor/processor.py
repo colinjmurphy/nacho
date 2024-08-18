@@ -16,7 +16,7 @@ class Processor:
     def parse_lines(self, lines: Iterable[bytes]) -> Iterable[Record]:
         parser = Parser()
 
-        for line_number, line in enumerate(lines):
+        for line_number, line in enumerate(lines, start=1):
             if len(line) != RECORD_SIZE:
                 self._validation.record_validation(Violation.INVALID_LINE_LENGTH, line_number)
 
@@ -29,7 +29,7 @@ class Processor:
                 record = read_record(line, record_class)
                 parser.handle_record(record)
             except Exception as e:
-                raise ValidationError(f"Error parsing line {line_number}: {e}") from e
+                raise ValidationError(f"Error parsing line {line_number}") from e
 
             yield record
 

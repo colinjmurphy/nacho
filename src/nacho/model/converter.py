@@ -29,23 +29,26 @@ class IntConverter(Converter[int]):
 
 
 class DatetimeConverter(Converter[datetime | date]):
-    def __init__(self, date_format: str) -> None:
-        self._format = date_format
+    def __init__(self, date_format: str, time_format: str | None = None) -> None:
+        self._date_format = date_format
+        self._time_format = time_format
 
     def write(self, value: datetime | date | None) -> bytes:
+        # TODO: less hacky
         if value is None:
             return b""
+        elif isinstance(value, datetime):
+            return value.strftime(self._date_format + self._time_format).encode("ascii")
         else:
-            return value.strftime(self._format).encode("ascii")
+            return value.strftime(self._date_format).encode("ascii")
 
     def read(self, value: bytes) -> datetime | date | None:
+        # TODO: less hacky
         decoded_value = value.decode("ascii").rstrip()
         if decoded_value:
-            datetime_value = datetime.strptime(decoded_value, self._format)
-            # TODO: make better
-            if len(value) == 6:
-                return datetime_value.date()
+            if len(decoded_value) == len(self._date_format):
+                return datetime.strptime(decoded_value, self._date_format).date()
             else:
-                return datetime.strptime(decoded_value, self._format)
+                return datetime.strptime(decoded_value, self._date_format + self._time_format)
         else:
             return None

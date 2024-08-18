@@ -1,20 +1,26 @@
 from nacho.model.constant import RecordTypeCode, StandardEntryClassCode
+from nacho.model.entries.ack import ACKAddendaRecord
+from nacho.model.entries.arc import ARCDetailRecord
+from nacho.model.entries.atx import ATXAddendaRecord
+from nacho.model.entries.boc import BOCDetailRecord
+from nacho.model.entries.ccd import CCDAddendaRecord, CCDDetailRecord
+from nacho.model.entries.cie import CIEAddendaRecord, CIEDetailRecord
+from nacho.model.entries.ctx import CTXAddendaRecord, CTXDetailRecord
+from nacho.model.entries.dne import DNEAddendaRecord, DNEDetailRecord
+from nacho.model.entries.enr import ENRAddendaRecord
+from nacho.model.entries.mte import MTEAddendaRecord, MTEDetailRecord
+from nacho.model.entries.ppd import PPDAddendaRecord, PPDDetailRecord
+from nacho.model.entries.tel import TELDetailRecord
+from nacho.model.entries.trc import TRCDetailRecord
+from nacho.model.entries.trx import TRXAddendaRecord
+from nacho.model.entries.web import WEBAddendaRecord, WEBDetailRecord
 from nacho.model.record import (
-    ARCDetailRecord,
     BatchControl,
     BatchHeader,
-    BOCDetailRecord,
-    CCDDetailRecord,
-    CIEDetailRecord,
-    CTXDetailRecord,
     DetailRecord,
     FileControl,
     FileHeader,
-    GeneralAddendaRecord,
-    PPDDetailRecord,
     Record,
-    TELDetailRecord,
-    WEBDetailRecord,
 )
 from nacho.processor.validation import ValidationError
 
@@ -29,6 +35,10 @@ _PARSE_MAP: dict[RecordTypeCode | None, set[RecordTypeCode]] = {
         RecordTypeCode.BATCH_CONTROL,
     },
     RecordTypeCode.ENTRY_DETAIL: {
+        RecordTypeCode.ENTRY_DETAIL,
+        RecordTypeCode.BATCH_CONTROL,
+    },
+    RecordTypeCode.ADDENDA: {
         RecordTypeCode.ENTRY_DETAIL,
         RecordTypeCode.BATCH_CONTROL,
     },
@@ -52,22 +62,26 @@ _ENTRY_CLASS_MAP = {
     StandardEntryClassCode.CCD: CCDDetailRecord,
     StandardEntryClassCode.CIE: CIEDetailRecord,
     StandardEntryClassCode.CTX: CTXDetailRecord,
+    StandardEntryClassCode.DNE: DNEDetailRecord,
+    StandardEntryClassCode.MTE: MTEDetailRecord,
     StandardEntryClassCode.PPD: PPDDetailRecord,
     StandardEntryClassCode.TEL: TELDetailRecord,
+    StandardEntryClassCode.TRC: TRCDetailRecord,
     StandardEntryClassCode.WEB: WEBDetailRecord,
 }
 
 _ADDENDA_CLASS_MAP = {
-    StandardEntryClassCode.ACK: GeneralAddendaRecord,
-    StandardEntryClassCode.ATX: GeneralAddendaRecord,
-    StandardEntryClassCode.CCD: GeneralAddendaRecord,
-    StandardEntryClassCode.CIE: GeneralAddendaRecord,
-    StandardEntryClassCode.CTX: GeneralAddendaRecord,
-    StandardEntryClassCode.DNE: GeneralAddendaRecord,
-    StandardEntryClassCode.ENR: GeneralAddendaRecord,
-    StandardEntryClassCode.PPD: GeneralAddendaRecord,
-    StandardEntryClassCode.TRX: GeneralAddendaRecord,
-    StandardEntryClassCode.WEB: GeneralAddendaRecord,
+    StandardEntryClassCode.ACK: ACKAddendaRecord,
+    StandardEntryClassCode.ATX: ATXAddendaRecord,
+    StandardEntryClassCode.CCD: CCDAddendaRecord,
+    StandardEntryClassCode.CIE: CIEAddendaRecord,
+    StandardEntryClassCode.CTX: CTXAddendaRecord,
+    StandardEntryClassCode.DNE: DNEAddendaRecord,
+    StandardEntryClassCode.ENR: ENRAddendaRecord,
+    StandardEntryClassCode.MTE: MTEAddendaRecord,
+    StandardEntryClassCode.PPD: PPDAddendaRecord,
+    StandardEntryClassCode.TRX: TRXAddendaRecord,
+    StandardEntryClassCode.WEB: WEBAddendaRecord,
 }
 
 _ADDENDA_COUNT_MAP = {
@@ -116,7 +130,7 @@ class Parser:
 
     def handle_record(self, record: Record) -> None:
         if record.record_type_code not in self._get_expected_record_type_codes():
-            raise ValidationError("Invalid record")
+            raise ValidationError("Unexpected record type")
 
         if record.record_type_code is not RecordTypeCode.ADDENDA:
             if self.current_mandatory_addenda != 0:
@@ -138,7 +152,11 @@ class Parser:
                         self.current_entry_class
                     ]
                     if self.current_mandatory_addenda + self.current_optional_addenda == 0:
-                        raise ValueError("No addenda")
+                        raise ValueError("Addenda found, but no addenda are allowed")
+
+            case RecordTypeCode.ADDENDA:
+                self.current_mandatory_addenda = max(0, self.current_mandatory_addenda - 1)
+                self.current_optional_addenda = max(0, self.current_optional_addenda - 1)
 
             case RecordTypeCode.FILE_CONTROL:
                 self.eof = True

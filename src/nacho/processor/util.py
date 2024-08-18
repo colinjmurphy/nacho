@@ -70,14 +70,14 @@ def write_record(record: Record) -> bytes:
     return bytes(record_array)
 
 
-def _get_literal_value(annotation: Any) -> Any:
+def _get_literal_value(annotation: Any) -> Any:  # noqa: ANN401
     if get_origin(annotation) is Literal:
         return get_args(annotation)[0]
     else:
         return None
 
 
-def _get_types(annotation: Any) -> tuple[Any, ...]:
+def _get_types(annotation: Any) -> tuple[Any, ...]:  # noqa: ANN401
     if get_origin(annotation) in {Union, UnionType}:
         return get_args(annotation)
     else:

@@ -23,11 +23,11 @@ _DEFAULT_VALIDATION_CONFIG = {Violation.INVALID_LINE_LENGTH: ViolationAction.ERR
 
 
 class Validation:
-    def __init__(self, config: dict[Violation, ViolationAction] | None = None):
+    def __init__(self, config: dict[Violation, ViolationAction] | None = None) -> None:
         self._config = config or _DEFAULT_VALIDATION_CONFIG
 
         self._violations = []
 
-    def record_validation(self, violation: Violation, line: int | None = None, column: int | None = None):
+    def record_validation(self, violation: Violation, line: int | None = None, column: int | None = None) -> None:
         self._violations.append(violation)
         raise ValueError(violation.value)

@@ -16,7 +16,8 @@ pytest = "^8.3.2"
 line-length = 120
 
 [tool.ruff.lint]
-select = ["F", "E", "I", "B"]
+select = ["F", "E", "W", "I", "UP", "ANN", "B", "A", "C4", "INP", "PT", "RUF"]
+ignore = ["ANN101", "ANN102"]
 
 [build-system]
 requires = ["poetry-core"]

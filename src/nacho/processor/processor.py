@@ -10,7 +10,7 @@ _FILLER = b"9" * RECORD_SIZE
 
 
 class Processor:
-    def __init__(self):
+    def __init__(self) -> None:
         self._validation = Validation()
 
     def parse_lines(self, lines: Iterable[bytes]) -> Iterable[Record]:

@@ -93,7 +93,7 @@ class BatchControl(Record):
 
 
 @dataclass(kw_only=True)
-class DetailRecord(Record):
+class BaseDetailRecord(Record):
     record_type_code: Annotated[Literal[RecordTypeCode.ENTRY_DETAIL], numeric_field(1, 1)] = RecordTypeCode.ENTRY_DETAIL
     transaction_code: Annotated[str, alphameric_field(2, 3)]
     receiving_dfi_id: Annotated[str, alphameric_field(4, 12)]
@@ -104,13 +104,13 @@ class DetailRecord(Record):
 
 
 @dataclass(kw_only=True)
-class AddendaRecord(Record):
+class BaseAddendaRecord(Record):
     record_type_code: Annotated[Literal[RecordTypeCode.ADDENDA], numeric_field(1, 1)] = RecordTypeCode.ADDENDA
     addenda_type_code: Annotated[AddendaTypeCode, numeric_field(2, 3)]
 
 
 @dataclass(kw_only=True)
-class CommonAddendaRecord(AddendaRecord):
+class AddendaRecord(BaseAddendaRecord):
     record_type_code: Annotated[Literal[RecordTypeCode.ADDENDA], numeric_field(1, 1)] = RecordTypeCode.ADDENDA
     addenda_type_code: Annotated[
         Literal[AddendaTypeCode.ADDENDA_RECORD],

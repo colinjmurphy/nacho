@@ -1,6 +1,6 @@
+from collections.abc import Iterable
 from importlib import resources
 from importlib.resources.abc import Traversable
-from typing import Iterable
 
 import pytest
 

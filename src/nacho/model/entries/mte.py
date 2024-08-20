@@ -5,11 +5,11 @@ from typing import Annotated, Literal
 from nacho.model.constant import AddendaTypeCode, RecordTypeCode
 from nacho.model.converter import DatetimeConverter
 from nacho.model.field import alphameric_field, numeric_field
-from nacho.model.record import AddendaRecord, DetailRecord, Opt, Req
+from nacho.model.record import BaseAddendaRecord, BaseDetailRecord, Opt, Req
 
 
 @dataclass(kw_only=True)
-class MTEDetailRecord(DetailRecord):
+class MTEDetailRecord(BaseDetailRecord):
     record_type_code: Annotated[Literal[RecordTypeCode.ENTRY_DETAIL], numeric_field(1, 1)] = RecordTypeCode.ENTRY_DETAIL
     transaction_code: Annotated[str, alphameric_field(2, 3)]
     receiving_dfi_id: Annotated[str, alphameric_field(4, 12)]
@@ -23,10 +23,10 @@ class MTEDetailRecord(DetailRecord):
 
 
 @dataclass(kw_only=True)
-class MTEAddendaRecord(AddendaRecord):
+class MTEAddendaRecord(BaseAddendaRecord):
     record_type_code: Annotated[Literal[RecordTypeCode.ADDENDA], numeric_field(1, 1)] = RecordTypeCode.ADDENDA
     addenda_type_code: Annotated[AddendaTypeCode, numeric_field(2, 3)]
-    transaction_description: Annotated[str | None, alphameric_field(4, 10, Req)]  # TODO: verify None
+    transaction_description: Annotated[str | None, alphameric_field(4, 10, Req)]
     network_id_code: Annotated[str | None, alphameric_field(11, 13, Opt)] = None
     terminal_id_code: Annotated[str | None, alphameric_field(14, 19, Req)]
     terminal_serial_number: Annotated[str | None, alphameric_field(20, 25, Req)]

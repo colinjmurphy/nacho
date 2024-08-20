@@ -4,6 +4,8 @@ RECORD_SIZE = 94
 BLOCKING_FACTOR = 10
 FORMAT_CODE = 1
 
+PADDING_RECORD = b"9" * RECORD_SIZE
+
 
 class RecordTypeCode(IntEnum):
     FILE_HEADER = 1  # File Header Record Format

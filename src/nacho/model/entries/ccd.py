@@ -3,11 +3,11 @@ from typing import Annotated, Literal
 
 from nacho.model.constant import RecordTypeCode
 from nacho.model.field import alphameric_field, numeric_field
-from nacho.model.record import CommonAddendaRecord, DetailRecord, Opt, Req
+from nacho.model.record import AddendaRecord, BaseDetailRecord, Opt, Req
 
 
 @dataclass(kw_only=True)
-class CCDDetailRecord(DetailRecord):
+class CCDDetailRecord(BaseDetailRecord):
     record_type_code: Annotated[Literal[RecordTypeCode.ENTRY_DETAIL], numeric_field(1, 1)] = RecordTypeCode.ENTRY_DETAIL
     transaction_code: Annotated[str, alphameric_field(2, 3)]
     receiving_dfi_id: Annotated[str, alphameric_field(4, 12)]
@@ -21,5 +21,5 @@ class CCDDetailRecord(DetailRecord):
 
 
 @dataclass(kw_only=True)
-class CCDAddendaRecord(CommonAddendaRecord):
+class CCDAddendaRecord(AddendaRecord):
     pass

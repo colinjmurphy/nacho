@@ -5,11 +5,11 @@ from typing import Annotated, Literal
 from nacho.model.constant import AddendaTypeCode, RecordTypeCode
 from nacho.model.converter import DatetimeConverter
 from nacho.model.field import alphameric_field, numeric_field
-from nacho.model.record import AddendaRecord, DetailRecord, Opt, Req
+from nacho.model.record import BaseAddendaRecord, BaseDetailRecord, Opt, Req
 
 
 @dataclass(kw_only=True)
-class SHRDetailRecord(DetailRecord):
+class SHRDetailRecord(BaseDetailRecord):
     record_type_code: Annotated[Literal[RecordTypeCode.ENTRY_DETAIL], numeric_field(1, 1)] = RecordTypeCode.ENTRY_DETAIL
     transaction_code: Annotated[str, alphameric_field(2, 3)]
     receiving_dfi_id: Annotated[str, alphameric_field(4, 12)]
@@ -24,7 +24,7 @@ class SHRDetailRecord(DetailRecord):
 
 
 @dataclass(kw_only=True)
-class SHRAddendaRecord(AddendaRecord):
+class SHRAddendaRecord(BaseAddendaRecord):
     record_type_code: Annotated[Literal[RecordTypeCode.ADDENDA], numeric_field(1, 1)] = RecordTypeCode.ADDENDA
     addenda_type_code: Annotated[AddendaTypeCode, numeric_field(2, 3)]
     reference_information_1: Annotated[str | None, alphameric_field(4, 10, Opt)] = None

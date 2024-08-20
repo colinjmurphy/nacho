@@ -5,7 +5,7 @@ from typing import Any, Literal, Union, get_args, get_origin
 
 from nacho.model.field import FieldFormat
 from nacho.model.record import Record
-from nacho.processor.validation import ValidationError
+from nacho.processor.parsing.error import ValidationError
 
 _UNSET = object()
 
@@ -24,10 +24,12 @@ def read_record[T: Record](record: bytes, record_type: type[T]) -> T:
 
             annotation_types = _get_types(annotation)
             for annotation_type in annotation_types:
-                if (literal_value := _get_literal_value(annotation_type)) and literal_value == read_value:
-                    # works for enums too
-                    final_value = literal_value
-                    break
+                if literal_values := _get_literal_values(annotation_type):
+                    for literal_value in literal_values:
+                        if literal_value == read_value:
+                            # works for enums too
+                            final_value = literal_value
+                            break
                 elif isinstance(read_value, annotation_type):
                     final_value = read_value
                     break
@@ -70,9 +72,9 @@ def write_record(record: Record) -> bytes:
     return bytes(record_array)
 
 
-def _get_literal_value(annotation: Any) -> Any:  # noqa: ANN401
+def _get_literal_values(annotation: Any) -> tuple[Any, ...] | None:  # noqa: ANN401
     if get_origin(annotation) is Literal:
-        return get_args(annotation)[0]
+        return get_args(annotation)
     else:
         return None
 

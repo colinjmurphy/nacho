@@ -19,17 +19,9 @@ from nacho.model.entries.trc import TRCDetailRecord
 from nacho.model.entries.trx import TRXAddendaRecord, TRXDetailRecord
 from nacho.model.entries.web import WEBAddendaRecord, WEBDetailRecord
 from nacho.model.entries.xck import XCKDetailRecord
-from nacho.model.record import (
-    BatchControl,
-    BatchHeader,
-    DetailRecord,
-    FileControl,
-    FileHeader,
-    Record,
-)
-from nacho.processor.validation import ValidationError
+from nacho.model.record import BatchControl, BatchHeader, FileControl, FileHeader
 
-_PARSE_MAP: dict[RecordTypeCode | None, set[RecordTypeCode]] = {
+PARSE_MAP: dict[RecordTypeCode | None, set[RecordTypeCode]] = {
     None: {RecordTypeCode.FILE_HEADER},
     RecordTypeCode.FILE_HEADER: {
         RecordTypeCode.BATCH_HEADER,
@@ -54,14 +46,16 @@ _PARSE_MAP: dict[RecordTypeCode | None, set[RecordTypeCode]] = {
     RecordTypeCode.FILE_CONTROL: set(),
 }
 
-_RECORD_CLASS_MAP = {
+RECORD_CLASS_MAP = {
     RecordTypeCode.FILE_HEADER: FileHeader,
     RecordTypeCode.BATCH_HEADER: BatchHeader,
     RecordTypeCode.BATCH_CONTROL: BatchControl,
     RecordTypeCode.FILE_CONTROL: FileControl,
 }
 
-_ENTRY_CLASS_MAP = {
+BATCH_CLASS_MAP = {}
+
+DETAIL_CLASS_MAP = {
     StandardEntryClassCode.ARC: ARCDetailRecord,
     StandardEntryClassCode.ATX: ATXDetailRecord,
     StandardEntryClassCode.BOC: BOCDetailRecord,
@@ -83,7 +77,7 @@ _ENTRY_CLASS_MAP = {
     StandardEntryClassCode.XCK: XCKDetailRecord,
 }
 
-_ADDENDA_CLASS_MAP = {
+ADDENDA_CLASS_MAP = {
     StandardEntryClassCode.ACK: ACKAddendaRecord,
     StandardEntryClassCode.ATX: ATXAddendaRecord,
     StandardEntryClassCode.CCD: CCDAddendaRecord,
@@ -99,7 +93,7 @@ _ADDENDA_CLASS_MAP = {
     StandardEntryClassCode.WEB: WEBAddendaRecord,
 }
 
-_ADDENDA_COUNT_MAP = {
+ADDENDA_COUNT_MAP = {
     StandardEntryClassCode.ACK: (0, 1),
     StandardEntryClassCode.ADV: (0, 0),
     StandardEntryClassCode.ARC: (0, 0),
@@ -124,68 +118,3 @@ _ADDENDA_COUNT_MAP = {
     StandardEntryClassCode.WEB: (0, 1),
     StandardEntryClassCode.XCK: (0, 0),
 }
-
-
-class Parser:
-    def __init__(self) -> None:
-        self.current_record_type: RecordTypeCode | None = None
-        self.current_entry_class: StandardEntryClassCode | None = None
-        self.current_mandatory_addenda: int = 0
-        self.current_optional_addenda: int = 0
-        self.eof: bool = False
-        self.line_count: int = 0
-
-    def get_record_class(self, record_type_code: RecordTypeCode) -> type[Record]:
-        if record_type_code is RecordTypeCode.ENTRY_DETAIL:
-            return _ENTRY_CLASS_MAP[self.current_entry_class]
-        elif record_type_code is RecordTypeCode.ADDENDA:
-            return _ADDENDA_CLASS_MAP[self.current_entry_class]
-        else:
-            return _RECORD_CLASS_MAP[record_type_code]
-
-    def handle_record(self, record: Record) -> None:
-        if record.record_type_code not in self._get_expected_record_type_codes():
-            raise ValidationError("Unexpected record type")
-
-        if record.record_type_code is not RecordTypeCode.ADDENDA:
-            if self.current_mandatory_addenda != 0:
-                raise ValueError("Missing mandatory addenda")
-            self.current_mandatory_addenda, self.current_optional_addenda = 0, 0
-
-        match record.record_type_code:
-            case RecordTypeCode.BATCH_HEADER:
-                assert isinstance(record, BatchHeader)
-                self.current_entry_class = record.standard_entry_class_code
-
-            case RecordTypeCode.BATCH_CONTROL:
-                self.current_entry_class = None
-
-            case RecordTypeCode.ENTRY_DETAIL:
-                assert isinstance(record, DetailRecord)
-                if record.addenda_record_indicator:
-                    self.current_mandatory_addenda, self.current_optional_addenda = _ADDENDA_COUNT_MAP[
-                        self.current_entry_class
-                    ]
-                    if self.current_mandatory_addenda + self.current_optional_addenda == 0:
-                        raise ValueError("Addenda found, but no addenda are allowed")
-
-            case RecordTypeCode.ADDENDA:
-                self.current_mandatory_addenda = max(0, self.current_mandatory_addenda - 1)
-                self.current_optional_addenda = max(0, self.current_optional_addenda - 1)
-
-            case RecordTypeCode.FILE_CONTROL:
-                self.eof = True
-
-        self.current_record_type = record.record_type_code
-
-    def _get_expected_record_type_codes(self) -> set[RecordTypeCode]:
-        if self.current_mandatory_addenda > 0:
-            return {RecordTypeCode.ADDENDA}
-        elif self.current_optional_addenda > 0:
-            return {
-                RecordTypeCode.ADDENDA,
-                RecordTypeCode.ENTRY_DETAIL,
-                RecordTypeCode.BATCH_CONTROL,
-            }
-        else:
-            return _PARSE_MAP[self.current_record_type]

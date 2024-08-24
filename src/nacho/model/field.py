@@ -14,6 +14,11 @@ class FieldInclusion(StrEnum):
     OPERATOR = "ACH"
 
 
+Req = FieldInclusion.REQUIRED
+Opt = FieldInclusion.OPTIONAL
+Ach = FieldInclusion.OPERATOR
+
+
 class FieldFormat(IntEnum):
     ALPHAMERIC = 0
     NUMERIC = 1

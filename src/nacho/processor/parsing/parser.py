@@ -1,6 +1,14 @@
 from collections.abc import Iterable, Iterator
+from dataclasses import fields
+from enum import Enum
+from typing import get_args
 
-from nacho.model.constant import PADDING_RECORD, RECORD_SIZE, RecordTypeCode, StandardEntryClassCode
+from nacho.model.constant import (
+    PADDING_RECORD,
+    RECORD_SIZE,
+    RecordTypeCode,
+    StandardEntryClassCode,
+)
 from nacho.model.record import (
     BaseDetailRecord,
     BatchHeader,
@@ -15,14 +23,16 @@ from nacho.processor.parsing.constant import (
     RECORD_CLASS_MAP,
 )
 from nacho.processor.parsing.error import (
+    InvalidEnumValue,
+    InvalidFieldValue,
     InvalidRecordSize,
     UnexpectedPadding,
-    UnrecognizedEnumValue,
+    UnreadableFieldValue,
     ValidationError,
 )
 from nacho.processor.parsing.model import ParseContext
 from nacho.processor.parsing.validation import Validation
-from nacho.processor.util import read_record
+from nacho.processor.util import get_literal_values, get_types
 
 
 class Parser:
@@ -48,7 +58,7 @@ class Parser:
 
             new_record_type_value = line[0] - 48  # converts ascii number to int
             if new_record_type_value not in RecordTypeCode:
-                self._errors.handle(UnrecognizedEnumValue(RecordTypeCode, new_record_type_value))
+                self._errors.handle(InvalidEnumValue(RecordTypeCode, new_record_type_value))
                 continue
 
             new_record_type = RecordTypeCode(new_record_type_value)
@@ -56,16 +66,56 @@ class Parser:
             if new_record_type is RecordTypeCode.BATCH_HEADER:
                 new_entry_class_value = line[50:53].decode("ascii")
                 if new_entry_class_value not in StandardEntryClassCode:
-                    self._errors.handle(UnrecognizedEnumValue(StandardEntryClassCode, new_record_type_value))
+                    self._errors.handle(InvalidEnumValue(StandardEntryClassCode, new_record_type_value))
                     continue
 
                 self._context.current_entry_class = StandardEntryClassCode(new_entry_class_value)
 
             record_class = self._get_record_class(new_record_type, self._context.current_entry_class)
-            record = read_record(line, record_class)
+            record = self.parse_line(line, record_class)
             self.handle_record(record)
 
             yield record
+
+    def parse_line[T: Record](self, record: bytes, record_type: type[T]) -> T:
+        _UNSET = object()
+        record_dict = {}
+
+        for field in fields(record_type):
+            annotation, field_format = get_args(field.type)
+
+            self._context.position = field_format.position
+
+            field_value = record[field_format.position[0] : field_format.position[1]]
+            final_value = _UNSET
+
+            try:
+                read_value = field_format.converter.read(field_value)
+            except Exception as e:
+                raise UnreadableFieldValue(field.name, field_value) from e
+
+            annotation_types = get_types(annotation)
+            for annotation_type in annotation_types:
+                if literal_values := get_literal_values(annotation_type):
+                    for literal_value in literal_values:
+                        if literal_value == read_value:
+                            # works for enums too
+                            final_value = literal_value
+                            break
+                elif isinstance(read_value, annotation_type):
+                    final_value = read_value
+                    break
+                elif issubclass(annotation_type, Enum) and read_value in annotation_type:
+                    # matches enum
+                    final_value = annotation_type(read_value)
+                    break
+
+            if final_value is _UNSET:
+                self._errors.handle(InvalidFieldValue(field.name, read_value))
+
+            record_dict[field.name] = final_value
+
+        return record_type(**record_dict)
 
     def _get_record_class(self, record_type_code: RecordTypeCode, entry_class: StandardEntryClassCode) -> type[Record]:
         if record_type_code is RecordTypeCode.ENTRY_DETAIL:

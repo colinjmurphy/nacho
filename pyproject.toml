@@ -6,12 +6,20 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = []
 
-[build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
-
 [tool.uv]
 dev-dependencies = [
     "pytest>=8.3.2",
     "ruff>=0.6.2",
 ]
+
+[tool.ruff]
+line-length = 120
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["F", "E", "W", "I", "UP", "ANN", "B", "A", "C4", "INP", "PT", "RUF"]
+ignore = ["ANN101", "ANN102"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

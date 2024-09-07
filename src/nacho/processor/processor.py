@@ -13,7 +13,7 @@ class Processor:
     def parse_lines(self, lines: Iterable[bytes]) -> Iterable[Record]:
         parser = Parser()
 
-        yield from parser.parse(lines)
+        yield from parser.parse_lines(lines)
 
     def write_lines(self, records: Iterable[Record]) -> Iterable[bytes]:
         line_count = 0

@@ -1,11 +1,8 @@
 from dataclasses import fields
-from types import UnionType
-from typing import Any, Literal, Union, get_args, get_origin
+from typing import get_args
 
 from nacho.model.field import FieldFormat
 from nacho.model.record import Record
-
-_UNSET = object()
 
 
 def write_record(record: Record) -> bytes:
@@ -28,17 +25,3 @@ def write_record(record: Record) -> bytes:
         record_array[field_format.position[0] : field_format.position[1]] = value
 
     return bytes(record_array)
-
-
-def get_literal_values(annotation: Any) -> tuple[Any, ...] | None:  # noqa: ANN401
-    if get_origin(annotation) is Literal:
-        return get_args(annotation)
-    else:
-        return None
-
-
-def get_types(annotation: Any) -> tuple[Any, ...]:  # noqa: ANN401
-    if get_origin(annotation) in {Union, UnionType}:
-        return get_args(annotation)
-    else:
-        return (annotation,)

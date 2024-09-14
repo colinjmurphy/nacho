@@ -6,6 +6,7 @@ from nacho.model.constant import (
     RecordTypeCode,
     ServiceClassCode,
     StandardEntryClassCode,
+    TransactionCode,
 )
 from nacho.model.converter import DatetimeConverter
 from nacho.model.field import Ach, Opt, Req, alphameric_field, numeric_field
@@ -36,7 +37,7 @@ class IATBatchHeader(BatchHeader):
 @dataclass(kw_only=True)
 class IATDetailRecord(BaseDetailRecord):
     record_type_code: Annotated[Literal[RecordTypeCode.ENTRY_DETAIL], numeric_field(1, 1)] = RecordTypeCode.ENTRY_DETAIL
-    transaction_code: Annotated[str, alphameric_field(2, 3)]
+    transaction_code: Annotated[TransactionCode, numeric_field(2, 3)]
     receiving_dfi_id: Annotated[str, alphameric_field(4, 12)]
     number_of_addenda_records: Annotated[int, numeric_field(13, 16)]
     amount: Annotated[int, numeric_field(30, 39)]

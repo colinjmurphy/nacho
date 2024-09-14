@@ -30,7 +30,7 @@ class IATBatchHeader(BatchHeader):
     effective_entry_date: Annotated[date | None, alphameric_field(70, 75, Req, converter=DatetimeConverter("%y%m%d"))]
     settlement_date: Annotated[date | None, alphameric_field(76, 78, Ach, converter=DatetimeConverter("%j"))] = None
     originator_status_code: Annotated[str, alphameric_field(79, 79)]
-    originating_dfi_identification: Annotated[str, alphameric_field(80, 87)]
+    originating_dfi_id: Annotated[str, alphameric_field(80, 87)]
     batch_number: Annotated[int, numeric_field(88, 94)]
 
 

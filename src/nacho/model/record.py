@@ -61,14 +61,14 @@ class BatchHeader(Record):
     service_class_code: Annotated[ServiceClassCode, numeric_field(2, 4)]
     company_name: Annotated[str, alphameric_field(5, 20)]
     company_discretionary_data: Annotated[str | None, alphameric_field(21, 40, Opt)] = None
-    company_identification: Annotated[str, alphameric_field(41, 50)]
+    company_id: Annotated[str, alphameric_field(41, 50)]
     standard_entry_class_code: Annotated[StandardEntryClassCode, alphameric_field(51, 53)]
     company_entry_description: Annotated[str, alphameric_field(54, 63)]
     company_descriptive_date: Annotated[str | None, alphameric_field(64, 69, Opt)] = None
     effective_entry_date: Annotated[date | None, alphameric_field(70, 75, Req, converter=DatetimeConverter("%y%m%d"))]
     settlement_date: Annotated[date | None, alphameric_field(76, 78, Ach, converter=DatetimeConverter("%j"))] = None
     originator_status_code: Annotated[str, alphameric_field(79, 79)]
-    originating_dfi_identification: Annotated[str, alphameric_field(80, 87)]
+    originating_dfi_id: Annotated[str, alphameric_field(80, 87)]
     batch_number: Annotated[int, numeric_field(88, 94)]
 
 
@@ -83,7 +83,7 @@ class BatchControl(Record):
     entry_hash: Annotated[int, numeric_field(11, 20)]
     total_debit_amount: Annotated[int, numeric_field(21, 32)]
     total_credit_amount: Annotated[int, numeric_field(33, 44)]
-    company_identification: Annotated[str | None, alphameric_field(45, 54, Req)]
+    company_id: Annotated[str | None, alphameric_field(45, 54, Req)]
     message_authentication_code: Annotated[str | None, alphameric_field(55, 73, Opt)] = None
     originating_dfi_id: Annotated[str, alphameric_field(80, 87)]
     batch_number: Annotated[int, numeric_field(88, 94)]

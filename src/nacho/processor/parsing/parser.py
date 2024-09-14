@@ -96,24 +96,17 @@ class Parser:
                 assert isinstance(record, FileControl)
                 self._context.update_from_file_control(record)
 
-                self._context.file.remaining_padding_records = 10 - (self._context.file.block_count % 10)
-
             case RecordTypeCode.BATCH_HEADER:
                 assert isinstance(record, BatchHeader)
                 self._context.update_from_batch_header(record)
 
             case RecordTypeCode.BATCH_CONTROL:
                 assert isinstance(record, BatchControl)
-                self._context.validate_batch_control(record)
+                self._context.update_from_batch_control(record)
 
             case RecordTypeCode.ENTRY_DETAIL:
                 assert isinstance(record, BaseDetailRecord)
                 self._context.update_from_detail(record)
-
-                if record.addenda_record_indicator and (
-                    self._context.detail.mandatory_addenda + self._context.detail.optional_addenda == 0
-                ):
-                    raise ValueError("Addenda found, but no addenda are allowed")
 
             case RecordTypeCode.ADDENDA:
                 assert isinstance(record, BaseAddendaRecord)

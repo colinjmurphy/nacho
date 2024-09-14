@@ -32,12 +32,12 @@ def test_write_batch_header() -> None:
     original_record = BatchHeader(
         service_class_code=ServiceClassCode.CREDITS_ONLY,
         company_name="name",
-        company_identification="id",
+        company_id="id",
         standard_entry_class_code=StandardEntryClassCode.PPD,
         company_entry_description="desc",
         effective_entry_date=date(2024, 1, 1),
         originator_status_code="A",
-        originating_dfi_identification="1234",
+        originating_dfi_id="1234",
         batch_number=1,
     )
 

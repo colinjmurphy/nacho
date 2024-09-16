@@ -7,16 +7,7 @@ from nacho.model.constant import (
     StandardEntryClassCode,
 )
 from nacho.model.record import (
-    BaseAddendaRecord,
-    BaseDetailRecord,
-    BatchControl,
-    BatchHeader,
-    FileControl,
-    FileHeader,
     Record,
-)
-from nacho.processor.parsing.constant import (
-    PARSE_MAP,
 )
 from nacho.processor.parsing.error import (
     InvalidEnumValue,
@@ -43,7 +34,7 @@ class Parser:
                 continue
 
             record = parse_record(line, record_class)
-            self._validate_record(record)
+            self._context.update(record)
 
             yield record
 
@@ -53,10 +44,7 @@ class Parser:
             return None
 
         if line == PADDING_RECORD:
-            if (
-                self._context.file.remaining_padding_records is not None
-                and self._context.file.remaining_padding_records > 0
-            ):
+            if self._context.file is not None and self._context.file.remaining_padding_records > 0:
                 self._context.file.remaining_padding_records -= 1
             else:
                 self._handle_error(UnexpectedPadding())
@@ -81,48 +69,6 @@ class Parser:
             entry_class_code = None
 
         return get_record_class(record_type_code, entry_class_code)
-
-    def _validate_record(self, record: Record) -> None:
-        expected_type_codes = self._get_expected_record_type_codes()
-        if record.record_type_code not in expected_type_codes:
-            raise ValidationError("Unexpected record type")
-
-        match record.record_type_code:
-            case RecordTypeCode.FILE_HEADER:
-                assert isinstance(record, FileHeader)
-                self._context.update_from_file_header(record)
-
-            case RecordTypeCode.FILE_CONTROL:
-                assert isinstance(record, FileControl)
-                self._context.update_from_file_control(record)
-
-            case RecordTypeCode.BATCH_HEADER:
-                assert isinstance(record, BatchHeader)
-                self._context.update_from_batch_header(record)
-
-            case RecordTypeCode.BATCH_CONTROL:
-                assert isinstance(record, BatchControl)
-                self._context.update_from_batch_control(record)
-
-            case RecordTypeCode.ENTRY_DETAIL:
-                assert isinstance(record, BaseDetailRecord)
-                self._context.update_from_detail(record)
-
-            case RecordTypeCode.ADDENDA:
-                assert isinstance(record, BaseAddendaRecord)
-                self._context.update_from_addenda(record)
-
-    def _get_expected_record_type_codes(self) -> set[RecordTypeCode]:
-        if self._context.detail and self._context.detail.mandatory_addenda > 0:
-            return {RecordTypeCode.ADDENDA}
-        elif self._context.detail and self._context.detail.optional_addenda > 0:
-            return {
-                RecordTypeCode.ADDENDA,
-                RecordTypeCode.ENTRY_DETAIL,
-                RecordTypeCode.BATCH_CONTROL,
-            }
-        else:
-            return PARSE_MAP[self._context.record_type]
 
     def _handle_error(self, error: ValidationError) -> None:
         raise error

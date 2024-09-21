@@ -19,8 +19,9 @@ from nacho.model.record import (
     FileHeader,
     Record,
 )
+from nacho.processor.error.exception import UnexpectedPadding, ValidationError
+from nacho.processor.error.handler import ErrorHandler, raise_on_error
 from nacho.processor.parsing.constant import ADDENDA_COUNT_MAP, PARSE_MAP
-from nacho.processor.parsing.error import ValidationError
 
 
 @dataclass(kw_only=True)
@@ -43,6 +44,7 @@ class BatchContext:
     service_class: ServiceClassCode
     originating_dfi_id: str
     batch_number: int
+    last_trace_number: int = 0
 
     transaction_codes: set[TransactionCode] = field(default_factory=set)
     entry_count: int = 0
@@ -53,12 +55,16 @@ class BatchContext:
 
 @dataclass(kw_only=True)
 class DetailContext:
+    addenda_number: int = 0
+
     mandatory_addenda: int = 0
     optional_addenda: int = 0
 
 
 class ParseContext:
-    def __init__(self) -> None:
+    def __init__(self, error_handler: ErrorHandler = raise_on_error) -> None:
+        self.error_handler = error_handler
+
         self.record_type: RecordTypeCode | None = None
 
         self.file: FileContext | None = None
@@ -68,7 +74,10 @@ class ParseContext:
     def update(self, record: Record) -> None:
         expected_type_codes = self._get_expected_record_type_codes()
         if record.record_type_code not in expected_type_codes:
-            raise ValidationError("Unexpected record type")
+            self.error_handler(ValidationError("Unexpected record type"))
+
+        if record.record_type_code is not RecordTypeCode.ADDENDA:
+            self.detail = None
 
         match record.record_type_code:
             case RecordTypeCode.FILE_HEADER:
@@ -98,6 +107,15 @@ class ParseContext:
     def update_from_padding(self) -> None:
         self._update_from_block()
 
+        if self.file.remaining_padding_records > 0:
+            self.file.remaining_padding_records -= 1
+        else:
+            self.error_handler(UnexpectedPadding())
+
+    def validate(self) -> None:
+        if self.file.remaining_padding_records != 0:
+            self.error_handler(UnexpectedPadding())
+
     def _update_from_block(self) -> None:
         self.file.line_count += 1
 
@@ -115,23 +133,23 @@ class ParseContext:
         self._update_from_record(file_control)
 
         if file_control.batch_count != self.file.batch_count:
-            raise ValidationError("Invalid batch count")
+            self.error_handler(ValidationError("Invalid batch count"))
 
         if file_control.entry_count != self.file.entry_count:
-            raise ValidationError("Invalid entry count")
+            self.error_handler(ValidationError("Invalid entry count"))
 
         if file_control.entry_hash != self.file.entry_hash:
-            raise ValidationError("Invalid entry hash")
+            self.error_handler(ValidationError("Invalid entry hash"))
 
         if file_control.total_debit_amount != self.file.total_debit:
-            raise ValidationError("Invalid total debit amount")
+            self.error_handler(ValidationError("Invalid total debit amount"))
 
         if file_control.total_credit_amount != self.file.total_credit:
-            raise ValidationError("Invalid total credit amount")
+            self.error_handler(ValidationError("Invalid total credit amount"))
 
         whole_blocks, remaining_lines = divmod(self.file.line_count, BLOCKING_FACTOR)
         if file_control.block_count != whole_blocks + 1:
-            raise ValidationError("Invalid block count")
+            self.error_handler(ValidationError("Invalid block count"))
 
         self.file.remaining_padding_records = BLOCKING_FACTOR - remaining_lines
 
@@ -139,7 +157,7 @@ class ParseContext:
         self._update_from_record(batch_header)
 
         if batch_header.batch_number <= self.file.max_batch_number:
-            raise ValidationError("Batch number not ascending")  # TODO: also check consecutive?
+            self.error_handler(ValidationError("Batch number not ascending"))  # TODO: also check consecutive?
 
         self.file.batch_count += 1
         self.file.max_batch_number = batch_header.batch_number
@@ -155,30 +173,29 @@ class ParseContext:
         self._update_from_record(batch_control)
 
         if batch_control.service_class_code != self.batch.service_class:
-            raise ValidationError("Mismatched service class codes")
+            self.error_handler(ValidationError("Mismatched service class codes"))
 
         if not self.batch.transaction_codes.issubset(SERVICE_CLASS_MAPPING[batch_control.service_class_code]):
-            raise ValidationError("Invalid transaction codes for service class code")
+            self.error_handler(ValidationError("Invalid transaction codes for service class code"))
 
         if batch_control.entry_count != self.batch.entry_count:
-            raise ValidationError("Invalid entry count")
+            self.error_handler(ValidationError("Invalid entry count"))
 
         if batch_control.entry_hash != self.batch.entry_hash:
-            raise ValidationError("Invalid entry hash")
+            self.error_handler(ValidationError("Invalid entry hash"))
 
         if batch_control.total_debit_amount != self.batch.total_debit:
-            raise ValidationError("Invalid total debit amount")
+            self.error_handler(ValidationError("Invalid total debit amount"))
 
         if batch_control.total_credit_amount != self.batch.total_credit:
-            raise ValidationError("Invalid total credit amount")
+            self.error_handler(ValidationError("Invalid total credit amount"))
 
         if batch_control.originating_dfi_id != self.batch.originating_dfi_id:
-            raise ValidationError("Mismatched originating DFI id")
+            self.error_handler(ValidationError("Mismatched originating DFI id"))
 
         if batch_control.batch_number != self.batch.batch_number:
-            raise ValidationError("Mismatched batch number")
+            self.error_handler(ValidationError("Mismatched batch number"))
 
-        self.detail = None
         self.batch = None
 
     def _update_from_entry(self, entry: BaseDetailRecord | BaseAddendaRecord) -> None:
@@ -206,11 +223,15 @@ class ParseContext:
             self.file.total_credit += detail.amount
             self.batch.total_credit += detail.amount
 
+        if self.batch.last_trace_number and detail.trace_number <= self.batch.last_trace_number:
+            self.error_handler(ValidationError("Non-ascending trace number"))
+        self.batch.last_trace_number = detail.trace_number
+
         if detail.addenda_record_indicator:
             (self.detail.mandatory_addenda, self.detail.optional_addenda) = ADDENDA_COUNT_MAP[self.batch.entry_class]
 
             if self.detail.mandatory_addenda + self.detail.optional_addenda == 0:
-                raise ValidationError("Addenda found, but no addenda are allowed")
+                self.error_handler(ValidationError("Addenda found, but no addenda are allowed"))
 
     def _update_from_addenda(self, addenda: BaseAddendaRecord) -> None:
         self._update_from_entry(addenda)

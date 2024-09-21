@@ -5,22 +5,13 @@ from nacho.model.constant import RECORD_SIZE
 
 
 class ValidationError(Exception):
-    pass
+    def __init__(self, message: str) -> None:
+        self.message = message
 
 
 class InvalidRecordSize(ValidationError):
     def __init__(self, actual_size: int) -> None:
         super().__init__(f"Invalid record size: {actual_size}. Valid value is {RECORD_SIZE}")
-
-
-class InvalidFieldValue(ValidationError):
-    def __init__(self, field_name: str, value: Any) -> None:  # noqa: ANN401
-        super().__init__(f"Invalid value {value} for field {field_name}.")
-
-
-class UnreadableFieldValue(ValidationError):
-    def __init__(self, field_name: str, value: bytes) -> None:
-        super().__init__(f"Unreadable value {value} for field {field_name}.")
 
 
 class InvalidEnumValue(ValidationError):
@@ -33,3 +24,19 @@ class InvalidEnumValue(ValidationError):
 class UnexpectedPadding(ValidationError):
     def __init__(self) -> None:
         super().__init__("Unexpected padding found")
+
+
+class FieldError(ValidationError):
+    position: tuple[int, int]
+
+
+class InvalidFieldValue(FieldError):
+    def __init__(self, field_name: str, value: Any, position: tuple[int, int]) -> None:  # noqa: ANN401
+        super().__init__(f"Invalid value {value} for field {field_name}")
+        self.position = position
+
+
+class UnreadableFieldValue(FieldError):
+    def __init__(self, field_name: str, value: bytes, position: tuple[int, int]) -> None:
+        super().__init__(f"Unreadable value {value} for field {field_name}")
+        self.position = position

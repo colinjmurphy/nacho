@@ -9,50 +9,42 @@ from nacho.model.constant import (
 from nacho.model.record import (
     Record,
 )
-from nacho.processor.parsing.error import (
+from nacho.processor.error.exception import (
     InvalidEnumValue,
     InvalidRecordSize,
-    UnexpectedPadding,
-    ValidationError,
 )
-from nacho.processor.parsing.model import ParseContext
+from nacho.processor.error.handler import raise_on_error
+from nacho.processor.parsing.context import ParseContext
 from nacho.processor.parsing.util import get_record_class, parse_record
-
-
-def default_error_handler(error: ValidationError) -> None:
-    raise error
 
 
 class Parser:
     def __init__(self) -> None:
         self._context = ParseContext()
+        self._error_handler = raise_on_error
 
     def parse_lines(self, lines: Iterable[bytes]) -> Iterator[Record]:
         for line in lines:
-            record_class = self._infer_record_class(line)
-            if record_class is None:
-                continue
+            if len(line) != RECORD_SIZE:
+                self._error_handler(InvalidRecordSize(len(line)))
+            elif line == PADDING_RECORD:
+                self._context.update_from_padding()
+            else:
+                record_class = self._infer_record_class(line)
+                if record_class is None:
+                    continue
 
-            record = parse_record(line, record_class)
-            self._context.update(record)
+                record = parse_record(line, record_class)
+                self._context.update(record)
 
-            yield record
+                yield record
+
+        self._context.validate()
 
     def _infer_record_class(self, line: bytes) -> type[Record] | None:
-        if len(line) != RECORD_SIZE:
-            self._handle_error(InvalidRecordSize(len(line)))
-            return None
-
-        if line == PADDING_RECORD:
-            if self._context.file is not None and self._context.file.remaining_padding_records > 0:
-                self._context.file.remaining_padding_records -= 1
-            else:
-                self._handle_error(UnexpectedPadding())
-            return None
-
         record_type_value = line[0] - 48  # converts ascii number to int
         if record_type_value not in RecordTypeCode:
-            self._handle_error(InvalidEnumValue(RecordTypeCode, line[0]))
+            self._error_handler(InvalidEnumValue(RecordTypeCode, line[0]))
             return None
 
         record_type_code = RecordTypeCode(record_type_value)
@@ -60,7 +52,7 @@ class Parser:
         if record_type_code is RecordTypeCode.BATCH_HEADER:
             entry_class_value = line[50:53].decode("ascii")
             if entry_class_value not in StandardEntryClassCode:
-                self._handle_error(InvalidEnumValue(StandardEntryClassCode, entry_class_value))
+                self._error_handler(InvalidEnumValue(StandardEntryClassCode, entry_class_value))
                 return None
             entry_class_code = StandardEntryClassCode(entry_class_value)
         elif self._context.batch:
@@ -69,6 +61,3 @@ class Parser:
             entry_class_code = None
 
         return get_record_class(record_type_code, entry_class_code)
-
-    def _handle_error(self, error: ValidationError) -> None:
-        raise error

@@ -11,13 +11,14 @@ from nacho.model.record import (
     BatchHeader,
     Record,
 )
+from nacho.processor.error.exception import InvalidFieldValue, UnreadableFieldValue
+from nacho.processor.error.handler import ErrorHandler, raise_on_error
 from nacho.processor.parsing.constant import (
     ADDENDA_CLASS_MAP,
     BATCH_CLASS_MAP,
     DETAIL_CLASS_MAP,
     RECORD_CLASS_MAP,
 )
-from nacho.processor.parsing.error import InvalidFieldValue, UnreadableFieldValue
 
 
 def get_record_class(record_type_code: RecordTypeCode, entry_class: StandardEntryClassCode) -> type[Record]:
@@ -34,7 +35,9 @@ def get_record_class(record_type_code: RecordTypeCode, entry_class: StandardEntr
         return RECORD_CLASS_MAP[record_type_code]
 
 
-def parse_record[T: Record](record_bytes: bytes, record_type: type[T]) -> T:
+def parse_record[T: Record](
+    record_bytes: bytes, record_type: type[T], error_handler: ErrorHandler = raise_on_error
+) -> T:
     _UNSET = object()
     record_dict = {}
 
@@ -46,8 +49,9 @@ def parse_record[T: Record](record_bytes: bytes, record_type: type[T]) -> T:
 
         try:
             read_value = field_format.converter.read(field_value)
-        except Exception as e:
-            raise UnreadableFieldValue(field.name, field_value) from e
+        except Exception:
+            error_handler(UnreadableFieldValue(field.name, field_value, field_format.position))
+            read_value = None
 
         annotation_types = get_types(annotation)
         for annotation_type in annotation_types:
@@ -66,7 +70,8 @@ def parse_record[T: Record](record_bytes: bytes, record_type: type[T]) -> T:
                 break
 
         if final_value is _UNSET:
-            raise InvalidFieldValue(field.name, read_value)
+            error_handler(InvalidFieldValue(field.name, read_value, field_format.position))
+            final_value = None
 
         record_dict[field.name] = final_value
 

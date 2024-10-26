@@ -19,7 +19,7 @@ from nacho.model.record import (
     FileHeader,
     Record,
 )
-from nacho.processor.error.exception import UnexpectedPadding, ValidationError
+from nacho.processor.error.exception import UnexpectedPaddingError, ValidationError
 from nacho.processor.error.handler import ErrorHandler, raise_on_error
 from nacho.processor.parsing.constant import ADDENDA_COUNT_MAP, PARSE_MAP
 
@@ -77,6 +77,8 @@ class ParseContext:
             self.error_handler(ValidationError("Unexpected record type"))
 
         if record.record_type_code is not RecordTypeCode.ADDENDA:
+            if self.detail and self.detail.mandatory_addenda != 0:
+                self.error_handler(ValidationError("Missing mandatory addenda"))
             self.detail = None
 
         match record.record_type_code:
@@ -110,11 +112,11 @@ class ParseContext:
         if self.file.remaining_padding_records > 0:
             self.file.remaining_padding_records -= 1
         else:
-            self.error_handler(UnexpectedPadding())
+            self.error_handler(UnexpectedPaddingError())
 
     def validate(self) -> None:
         if self.file.remaining_padding_records != 0:
-            self.error_handler(UnexpectedPadding())
+            self.error_handler(UnexpectedPaddingError())
 
     def _update_from_block(self) -> None:
         self.file.line_count += 1

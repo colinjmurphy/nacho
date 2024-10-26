@@ -82,7 +82,6 @@ class TransactionCode(IntEnum):
     DEMAND_CREDIT_PRENOTIFICATION = 23  # or Death Notification or Automated Enrollment Entry
     DEMAND_CREDIT_ZERO_DOLLAR = 24  # with remittance data (for CCD, CTX, and IAT Entries only);
     # Acknowledgment Entries (ACK and ATX Entries only);
-    # Demand Debit Records (for checking, NOW, and share draft accounts)
 
     # Demand Debit Records (for checking, NOW, and share draft accounts)
     DEMAND_DEBIT_RESERVED = 25
@@ -139,56 +138,62 @@ class TransactionCode(IntEnum):
     SUMMARY_DEBIT = 88
 
 
-DEBIT_TRANSACTION_CODES = {
-    TransactionCode.DEMAND_DEBIT_RESERVED,
-    TransactionCode.DEMAND_DEBIT_RETURN,
-    TransactionCode.DEMAND_DEBIT,
-    TransactionCode.DEMAND_DEBIT_PRENOTIFICATION,
-    TransactionCode.DEMAND_DEBIT_ZERO_DOLLAR,
-    TransactionCode.SAVINGS_ACCOUNT_DEBIT_RESERVED,
-    TransactionCode.SAVINGS_ACCOUNT_DEBIT_RETURN,
-    TransactionCode.SAVINGS_ACCOUNT_DEBIT,
-    TransactionCode.SAVINGS_ACCOUNT_DEBIT_PRENOTIFICATION,
-    TransactionCode.SAVINGS_ACCOUNT_DEBIT_ZERO_DOLLAR,
-    TransactionCode.GENERAL_LEDGER_DEBIT_RETURN,
-    TransactionCode.GENERAL_LEDGER_DEBIT,
-    TransactionCode.GENERAL_LEDGER_DEBIT_PRENOTIFICATION,
-    TransactionCode.GENERAL_LEDGER_DEBIT_ZERO_DOLLAR,
-    TransactionCode.LOAN_ACCOUNT_DEBIT,
-    TransactionCode.LOAN_ACCOUNT_DEBIT_RETURN,
-}
+DEBIT_TRANSACTION_CODES = frozenset(
+    {
+        TransactionCode.DEMAND_DEBIT_RESERVED,
+        TransactionCode.DEMAND_DEBIT_RETURN,
+        TransactionCode.DEMAND_DEBIT,
+        TransactionCode.DEMAND_DEBIT_PRENOTIFICATION,
+        TransactionCode.DEMAND_DEBIT_ZERO_DOLLAR,
+        TransactionCode.SAVINGS_ACCOUNT_DEBIT_RESERVED,
+        TransactionCode.SAVINGS_ACCOUNT_DEBIT_RETURN,
+        TransactionCode.SAVINGS_ACCOUNT_DEBIT,
+        TransactionCode.SAVINGS_ACCOUNT_DEBIT_PRENOTIFICATION,
+        TransactionCode.SAVINGS_ACCOUNT_DEBIT_ZERO_DOLLAR,
+        TransactionCode.GENERAL_LEDGER_DEBIT_RETURN,
+        TransactionCode.GENERAL_LEDGER_DEBIT,
+        TransactionCode.GENERAL_LEDGER_DEBIT_PRENOTIFICATION,
+        TransactionCode.GENERAL_LEDGER_DEBIT_ZERO_DOLLAR,
+        TransactionCode.LOAN_ACCOUNT_DEBIT,
+        TransactionCode.LOAN_ACCOUNT_DEBIT_RETURN,
+    }
+)
 
-CREDIT_TRANSACTION_CODES = {
-    TransactionCode.DEMAND_CREDIT_RESERVED,
-    TransactionCode.DEMAND_CREDIT_RETURN,
-    TransactionCode.DEMAND_CREDIT,
-    TransactionCode.DEMAND_CREDIT_PRENOTIFICATION,
-    TransactionCode.DEMAND_CREDIT_ZERO_DOLLAR,
-    TransactionCode.SAVINGS_ACCOUNT_CREDIT_RESERVED,
-    TransactionCode.SAVINGS_ACCOUNT_CREDIT_RETURN,
-    TransactionCode.SAVINGS_ACCOUNT_CREDIT,
-    TransactionCode.SAVINGS_ACCOUNT_CREDIT_PRENOTIFICATION,
-    TransactionCode.SAVINGS_ACCOUNT_CREDIT_ZERO_DOLLAR,
-    TransactionCode.GENERAL_LEDGER_CREDIT_RETURN,
-    TransactionCode.GENERAL_LEDGER_CREDIT,
-    TransactionCode.GENERAL_LEDGER_CREDIT_PRENOTIFICATION,
-    TransactionCode.GENERAL_LEDGER_CREDIT_ZERO_DOLLAR,
-    TransactionCode.LOAN_ACCOUNT_CREDIT_RETURN,
-    TransactionCode.LOAN_ACCOUNT_CREDIT,
-    TransactionCode.LOAN_ACCOUNT_CREDIT_PRENOTIFICATION,
-    TransactionCode.LOAN_ACCOUNT_CREDIT_ZERO_DOLLAR,
-}
+CREDIT_TRANSACTION_CODES = frozenset(
+    {
+        TransactionCode.DEMAND_CREDIT_RESERVED,
+        TransactionCode.DEMAND_CREDIT_RETURN,
+        TransactionCode.DEMAND_CREDIT,
+        TransactionCode.DEMAND_CREDIT_PRENOTIFICATION,
+        TransactionCode.DEMAND_CREDIT_ZERO_DOLLAR,
+        TransactionCode.SAVINGS_ACCOUNT_CREDIT_RESERVED,
+        TransactionCode.SAVINGS_ACCOUNT_CREDIT_RETURN,
+        TransactionCode.SAVINGS_ACCOUNT_CREDIT,
+        TransactionCode.SAVINGS_ACCOUNT_CREDIT_PRENOTIFICATION,
+        TransactionCode.SAVINGS_ACCOUNT_CREDIT_ZERO_DOLLAR,
+        TransactionCode.GENERAL_LEDGER_CREDIT_RETURN,
+        TransactionCode.GENERAL_LEDGER_CREDIT,
+        TransactionCode.GENERAL_LEDGER_CREDIT_PRENOTIFICATION,
+        TransactionCode.GENERAL_LEDGER_CREDIT_ZERO_DOLLAR,
+        TransactionCode.LOAN_ACCOUNT_CREDIT_RETURN,
+        TransactionCode.LOAN_ACCOUNT_CREDIT,
+        TransactionCode.LOAN_ACCOUNT_CREDIT_PRENOTIFICATION,
+        TransactionCode.LOAN_ACCOUNT_CREDIT_ZERO_DOLLAR,
+    }
+)
 
-ADVICE_TRANSACTION_CODES = {
-    TransactionCode.ORIGINATED_ACH_DEBITS_CREDIT,
-    TransactionCode.ORIGINATED_ACH_CREDITS_DEBIT,
-    TransactionCode.RECEIVED_ACH_CREDITS_CREDIT,
-    TransactionCode.RECEIVED_ACH_DEBITS_DEBIT,
-    TransactionCode.REJECTED_ACH_CREDITS_CREDIT,
-    TransactionCode.REJECTED_ACH_DEBITS_DEBIT,
-    TransactionCode.SUMMARY_CREDIT,
-    TransactionCode.SUMMARY_DEBIT,
-}
+ADVICE_TRANSACTION_CODES = frozenset(
+    {
+        TransactionCode.ORIGINATED_ACH_DEBITS_CREDIT,
+        TransactionCode.ORIGINATED_ACH_CREDITS_DEBIT,
+        TransactionCode.RECEIVED_ACH_CREDITS_CREDIT,
+        TransactionCode.RECEIVED_ACH_DEBITS_DEBIT,
+        TransactionCode.REJECTED_ACH_CREDITS_CREDIT,
+        TransactionCode.REJECTED_ACH_DEBITS_DEBIT,
+        TransactionCode.SUMMARY_CREDIT,
+        TransactionCode.SUMMARY_DEBIT,
+    }
+)
 
 SERVICE_CLASS_MAPPING = {
     ServiceClassCode.MIXED: CREDIT_TRANSACTION_CODES | DEBIT_TRANSACTION_CODES,

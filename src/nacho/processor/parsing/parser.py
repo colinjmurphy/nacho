@@ -10,8 +10,8 @@ from nacho.model.record import (
     Record,
 )
 from nacho.processor.error.exception import (
-    InvalidEnumValue,
-    InvalidRecordSize,
+    InvalidEnumValueError,
+    InvalidRecordSizeError,
 )
 from nacho.processor.error.handler import raise_on_error
 from nacho.processor.parsing.context import ParseContext
@@ -26,7 +26,7 @@ class Parser:
     def parse_lines(self, lines: Iterable[bytes]) -> Iterator[Record]:
         for line in lines:
             if len(line) != RECORD_SIZE:
-                self._error_handler(InvalidRecordSize(len(line)))
+                self._error_handler(InvalidRecordSizeError(len(line)))
             elif line == PADDING_RECORD:
                 self._context.update_from_padding()
             else:
@@ -44,7 +44,7 @@ class Parser:
     def _infer_record_class(self, line: bytes) -> type[Record] | None:
         record_type_value = line[0] - 48  # converts ascii number to int
         if record_type_value not in RecordTypeCode:
-            self._error_handler(InvalidEnumValue(RecordTypeCode, line[0]))
+            self._error_handler(InvalidEnumValueError(RecordTypeCode, line[0]))
             return None
 
         record_type_code = RecordTypeCode(record_type_value)
@@ -52,7 +52,7 @@ class Parser:
         if record_type_code is RecordTypeCode.BATCH_HEADER:
             entry_class_value = line[50:53].decode("ascii")
             if entry_class_value not in StandardEntryClassCode:
-                self._error_handler(InvalidEnumValue(StandardEntryClassCode, entry_class_value))
+                self._error_handler(InvalidEnumValueError(StandardEntryClassCode, entry_class_value))
                 return None
             entry_class_code = StandardEntryClassCode(entry_class_value)
         elif self._context.batch:

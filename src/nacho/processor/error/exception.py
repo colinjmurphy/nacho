@@ -9,19 +9,19 @@ class ValidationError(Exception):
         self.message = message
 
 
-class InvalidRecordSize(ValidationError):
+class InvalidRecordSizeError(ValidationError):
     def __init__(self, actual_size: int) -> None:
         super().__init__(f"Invalid record size: {actual_size}. Valid value is {RECORD_SIZE}")
 
 
-class InvalidEnumValue(ValidationError):
+class InvalidEnumValueError(ValidationError):
     def __init__(self, enum: type[Enum], actual_code: str | int) -> None:
         super().__init__(
             f"Unrecognized value for {enum}: {actual_code}. Valid values are: {", ".join(r.value for r in enum)}."
         )
 
 
-class UnexpectedPadding(ValidationError):
+class UnexpectedPaddingError(ValidationError):
     def __init__(self) -> None:
         super().__init__("Unexpected padding found")
 
@@ -30,13 +30,13 @@ class FieldError(ValidationError):
     position: tuple[int, int]
 
 
-class InvalidFieldValue(FieldError):
+class InvalidFieldValueError(FieldError):
     def __init__(self, field_name: str, value: Any, position: tuple[int, int]) -> None:  # noqa: ANN401
         super().__init__(f"Invalid value {value} for field {field_name}")
         self.position = position
 
 
-class UnreadableFieldValue(FieldError):
+class UnreadableFieldValueError(FieldError):
     def __init__(self, field_name: str, value: bytes, position: tuple[int, int]) -> None:
         super().__init__(f"Unreadable value {value} for field {field_name}")
         self.position = position

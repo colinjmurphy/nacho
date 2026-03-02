@@ -13,7 +13,7 @@ class ACKDetailRecord(BaseDetailRecord):
     receiving_dfi_id: Annotated[str, alphameric_field(4, 12)]
     dfi_account_number: Annotated[str | None, alphameric_field(13, 29, Req)]
     amount: Annotated[int, numeric_field(30, 39)]
-    original_entry_trace_number: Annotated[str, numeric_field(40, 54)]
+    original_entry_trace_number: Annotated[int, numeric_field(40, 54)]
     receiving_company_name: Annotated[str | None, alphameric_field(55, 76, Req)]
     discretionary_data: Annotated[str | None, alphameric_field(77, 78, Opt)] = None
     addenda_record_indicator: Annotated[int, numeric_field(79, 79)]

@@ -1,5 +1,6 @@
 from nacho.model.constant import RecordTypeCode, StandardEntryClassCode
-from nacho.model.entries.ack import ACKAddendaRecord
+from nacho.model.entries.ack import ACKAddendaRecord, ACKDetailRecord
+from nacho.model.entries.adv import ADVDetailRecord
 from nacho.model.entries.arc import ARCDetailRecord
 from nacho.model.entries.atx import ATXAddendaRecord, ATXDetailRecord
 from nacho.model.entries.boc import BOCDetailRecord
@@ -56,6 +57,8 @@ RECORD_CLASS_MAP = {
 BATCH_CLASS_MAP = {}
 
 DETAIL_CLASS_MAP = {
+    StandardEntryClassCode.ACK: ACKDetailRecord,
+    StandardEntryClassCode.ADV: ADVDetailRecord,
     StandardEntryClassCode.ARC: ARCDetailRecord,
     StandardEntryClassCode.ATX: ATXDetailRecord,
     StandardEntryClassCode.BOC: BOCDetailRecord,

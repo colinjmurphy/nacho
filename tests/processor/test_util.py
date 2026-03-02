@@ -2,7 +2,8 @@ from datetime import date, datetime
 
 from nacho.model.constant import ServiceClassCode, StandardEntryClassCode
 from nacho.model.record import BatchHeader, FileHeader
-from nacho.processor.util import read_record, write_record
+from nacho.processor.parsing.util import parse_record
+from nacho.processor.util import write_record
 
 
 def test_write_file_header() -> None:
@@ -21,7 +22,7 @@ def test_write_file_header() -> None:
         == b"101022000021 022000021 2401011315A094101atest                  btest                          "
     )
 
-    record_dataclass = read_record(record_bytes, FileHeader)
+    record_dataclass = parse_record(record_bytes, FileHeader)
     assert original_record == record_dataclass
 
     new_record_bytes = write_record(record_dataclass)
@@ -47,7 +48,7 @@ def test_write_batch_header() -> None:
         == b"5220name                                id        PPDdesc            240101   A1234    0000001"
     )
 
-    record_dataclass = read_record(record_bytes, BatchHeader)
+    record_dataclass = parse_record(record_bytes, BatchHeader)
     assert original_record == record_dataclass
 
     new_record_bytes = write_record(record_dataclass)
